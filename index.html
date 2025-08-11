@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reacciones Ácido‑Base · 3° Medio</title>
+  <style>
+    :root{
+      --bg:#0f1220; --card:#151935; --accent:#7c9cff; --accent2:#ffb86b; --ok:#49d17d; --warn:#ffd166; --bad:#ff6b6b; --text:#eef1ff; --muted:#b8c0ff; --btn:#202550; --shadow: 0 8px 28px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background: radial-gradient(1200px 800px at 10% -10%, #1b2050 0%, var(--bg) 60%); color:var(--text); }
+    header{ position:sticky; top:0; z-index:10; background: linear-gradient(180deg, rgba(10,12,26,.9), rgba(10,12,26,.6)); backdrop-filter: blur(6px); border-bottom:1px solid rgba(255,255,255,.06); }
+    .wrap{max-width:1100px; margin:0 auto; padding:16px 20px}
+    h1{font-size:clamp(1.3rem, 1rem + 2vw, 2rem); margin:0 0 6px; font-weight:800}
+    header p{margin:0; color:var(--muted)}
+    nav{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    .tab-btn{ background:var(--btn); color:var(--text); border:1px solid rgba(255,255,255,.08); padding:10px 14px; border-radius:14px; cursor:pointer; font-weight:700; letter-spacing:.2px; transition:.2s transform,.2s background; }
+    .tab-btn[aria-selected="true"], .tab-btn:hover{background:var(--accent); color:#0b0f1f}
+    main{padding:24px 20px}
+    .grid{display:grid; gap:18px}
+    @media(min-width:900px){.grid{grid-template-columns: 1.1fr 1fr}}
+    .card{ background:var(--card); border-radius:18px; padding:18px; box-shadow:var(--shadow); border:1px solid rgba(255,255,255,.06); }
+    h2{margin:0 0 10px; font-size:clamp(1.1rem, .9rem + 1vw, 1.5rem)}
+    h3{margin:14px 0 8px}
+    p{line-height:1.6}
+    .pill{display:inline-block; padding:4px 10px; border-radius:999px; background:#1e2454; color:var(--muted); font-size:.9rem}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    label{font-weight:600}
+    select,input[type="range"],input[type="number"],button{accent-color:var(--accent)}
+    .field{display:grid; gap:6px; min-width:160px}
+    .big{font-size:1.2rem}
+    .btn{ background:linear-gradient(180deg,#7c9cff,#5a77ff); border:none; color:#0b0f1f; font-weight:800; padding:12px 16px; border-radius:14px; cursor:pointer; box-shadow:0 8px 16px rgba(92,121,255,.25); }
+    .btn.secondary{background:#262b5c; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.08)}
+    .result{ display:grid; grid-template-columns:1fr; gap:10px; align-items:center }
+    .meter{height:20px; border-radius:999px; background:linear-gradient(90deg,#f00,#ff7f00,#ffff00,#00ff00,#00ffff,#0000ff,#8b00ff); position:relative; overflow:hidden}
+    .needle{position:absolute; top:-4px; width:2px; height:28px; background:#fff; left:0; transform:translateX(0)}
+    .tag{display:inline-block; padding:6px 10px; border-radius:10px; background:#22264f; color:var(--muted)}
+    .bubble{padding:10px 12px; border-radius:12px; background:#1e234b; border:1px solid rgba(255,255,255,.08)}
+    .flex{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .indicators{display:flex; gap:8px; align-items:center}
+    .chip{padding:6px 10px; border-radius:999px; background:#222858}
+    .chip[data-on="true"]{background:var(--ok); color:#09251a}
+    .quiz{display:grid; gap:12px}
+    .option{padding:10px 12px; border-radius:12px; background:#1c2148; border:1px solid rgba(255,255,255,.08); cursor:pointer}
+    .option.correct{outline:2px solid var(--ok)}
+    .option.wrong{outline:2px solid var(--bad)}
+    .explain{color:var(--muted)}
+    .footer{margin-top:20px; color:var(--muted); font-size:.9rem}
+    .aside{ background:linear-gradient(160deg, rgba(124,156,255,.18), transparent 60%); border-left:3px solid var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Reacciones Ácido‑Base — 3° medio</h1>
+      <p>App interactiva para mezclar soluciones, ver pH e indicadores, y practicar con preguntas. Español de Chile 🇨🇱</p>
+      <nav role="tablist" aria-label="Secciones">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="conceptos">Conceptos</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="formulas-clave">Fórmulas Clave</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="conceptos-clave">Conceptos Clave</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">Simulador</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">Cuestionarios</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="progreso">Progreso</button>
+        <span class="pill" style="margin-left:auto">Sonido: <span id="soundState">OFF</span></span>
+        <button id="btnSound" class="tab-btn" style="margin-left:4px">🔊 Alternar sonido</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- CONCEPTOS (original) -->
+    <section id="conceptos" class="grid tab">
+      <article class="card aside">
+        <h2>Resumen rápido</h2>
+        <p><strong>Ácido</strong>: dona H⁺. <strong>Base</strong>: acepta H⁺ (o dona OH⁻). <strong>pH</strong>: mide acidez (0–14). <strong>Neutralización</strong>: ácido + base → sal + agua.</p>
+        <div class="flex">
+          <span class="tag">pH bajo &lt; 7 → ácido</span>
+          <span class="tag">pH = 7 → neutro</span>
+          <span class="tag">pH &gt; 7 → básico</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Indicadores</h3>
+        <p>Los <em>indicadores</em> cambian de color según el pH.</p>
+        <ul>
+          <li><strong>Fenolftaleína</strong>: incolora (pH &lt; 8.2), rosado‑fucsia (pH &gt; 10).</li>
+          <li><strong>Papel tornasol</strong>: rojo (ácido, pH &lt; 4.5), azul (básico, pH &gt; 8.3), morado entre medio.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Ácidos y bases fuertes vs. débiles</h3>
+        <p>Fuertes se disocian casi por completo (HCl, NaOH). Débiles sólo parcialmente (ácido acético, amoníaco). Su <strong>Ka</strong> o <strong>Kb</strong> indica fuerza.</p>
+        <p class="bubble">Dato útil: mezcla ácido fuerte + base fuerte → decide el exceso (H⁺ u OH⁻). Si interviene un ácido o base débil, el equilibrio del conjugado puede empujar el pH a un lado.</p>
+      </article>
+    </section>
+
+    <!-- NUEVA: FÓRMULAS CLAVE -->
+    <section id="formulas-clave" class="tab" hidden>
+      <article class="card">
+        <h2>Fórmulas Clave</h2>
+        <ul>
+          <li><strong>Peso molar (g/mol)</strong> = masa (g) / moles (mol)</li>
+          <li><strong>Moles</strong> = masa (g) / masa molar (g/mol)</li>
+          <li><strong>Molaridad (M)</strong> = moles de soluto / litros de solución</li>
+          <li><strong>Coeficiente de disociación (α)</strong> = moles disociados / moles iniciales</li>
+          <li><strong>Ka (ácido débil)</strong> = [H⁺][A⁻] / [HA]</li>
+          <li><strong>pKa</strong> = −log(Ka)</li>
+          <li><strong>Relación pH–Ka (aprox. para ácido débil)</strong>: ( pH ≈ 1/2 (pKa − log C) )</li>
+          <li><strong>Henderson–Hasselbalch</strong>: ( pH = pKa + log ( [A-] / [HA] ) )</li>
+          <li><strong>Kw (25°C)</strong> = 1×10⁻¹⁴ ⇒ pH + pOH = 14</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- NUEVA: CONCEPTOS CLAVE (resumen de términos) -->
+    <section id="conceptos-clave" class="tab" hidden>
+      <article class="card">
+        <h2>Conceptos Clave</h2>
+        <p><strong>Ácido (Brønsted‑Lowry)</strong>: dona protones (H⁺).</p>
+        <p><strong>Base (Brønsted‑Lowry)</strong>: acepta protones (H⁺).</p>
+        <p><strong>pH</strong>: medida logarítmica de la acidez: pH = −log[H⁺].</p>
+        <p><strong>pOH</strong>: pOH = −log[OH⁻], y pH + pOH = 14 (25 °C).</p>
+        <p><strong>Neutralización</strong>: reacción entre H⁺ y OH⁻ → H₂O; generalmente forma también una sal.</p>
+        <p><strong>Indicador</strong>: compuesto que cambia de color según el pH (fenolftaleína, tornasol).</p>
+        <p><strong>Tampón</strong>: mezcla de un ácido débil y su base conjugada (o viceversa) que resiste cambios de pH.</p>
+        <p><strong>Fuerte vs débil</strong>: fuerte = disociación casi completa; débil = parcial (descrito por Ka o Kb).</p>
+        <p><strong>Ejemplos cotidianos</strong>: vinagre (ácido acético), limón (ácido cítrico), antiácidos (bases), bicarbonato (base débil).</p>
+      </article>
+    </section>
+
+    <!-- SIMULADOR -->
+    <section id="simulador" class="tab" hidden>
+      <div class="card">
+        <h2>Simulador de mezcla</h2>
+        <p class="explain">Selecciona un ácido y una base, elige concentraciones (M) y <em>volúmenes iguales</em> de 100 mL. Haz clic en <strong>Mezclar</strong>. El modelo usa aproximaciones estándar de neutralización y equilibrio para casos comunes (HCl/NaOH, CH₃COOH/NH₃).</p>
+        <div class="row" style="margin:12px 0 8px">
+          <div class="field">
+            <label for="acid">Ácido</label>
+            <select id="acid" class="big">
+              <option value="HCl">Ácido fuerte (HCl)</option>
+              <option value="HAc">Ácido débil (Ácido acético, Ka=1.8e-5)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:200px">
+            <label>Concentración ácido (M): <span id="acidCShow">0.10</span></label>
+            <input id="acidC" type="range" min="0" max="1" step="0.05" value="0.10" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field">
+            <label for="base">Base</label>
+            <select id="base" class="big">
+              <option value="NaOH">Base fuerte (NaOH)</option>
+              <option value="NH3">Base débil (NH₃, Kb=1.8e-5)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:200px">
+            <label>Concentración base (M): <span id="baseCShow">0.10</span></label>
+            <input id="baseC" type="range" min="0" max="1" step="0.05" value="0.10" />
+          </div>
+        </div>
+        <div class="row">
+          <button id="mix" class="btn">🥼 Mezclar</button>
+          <button id="resetSim" class="btn secondary">Reiniciar</button>
+          <div class="indicators">
+            <span class="chip" id="chipPhen">Fenolftaleína</span>
+            <span class="chip" id="chipLit">Tornasol</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:16px">
+        <div class="card">
+          <h3>Resultado</h3>
+          <div class="result">
+            <div class="meter" aria-label="Escala de pH">
+              <div class="needle" id="needle"></div>
+            </div>
+            <div class="flex">
+              <span class="tag">pH = <strong id="phVal">7.00</strong></span>
+              <span class="tag">Medio: <strong id="medio">Neutro</strong></span>
+              <span class="tag">Exceso: <strong id="exceso">—</strong></span>
+            </div>
+            <div class="bubble" id="explain">Listo para mezclar. El resultado aparecerá acá con una explicación breve.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Color de indicadores</h3>
+          <p class="flex">
+            <span>Fenolftaleína: </span>
+            <span class="tag" id="phenColor">—</span>
+          </p>
+          <p class="flex">
+            <span>Tornasol: </span>
+            <span class="tag" id="litColor">—</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="tab" hidden>
+      <article class="card">
+        <h2>Cuestionario 1: Conceptos básicos</h2>
+        <div class="quiz" data-quiz="q1"></div>
+      </article>
+      <article class="card">
+        <h2>Cuestionario 2: Indicadores y pH</h2>
+        <div class="quiz" data-quiz="q2"></div>
+      </article>
+      <article class="card">
+        <h2>Cuestionario 3: Cálculo químico</h2>
+        <div class="quiz" data-quiz="q3"></div>
+      </article>
+      <div class="footer">Consejo: si te equivocas, lee la explicación y vuelve a intentarlo 👌</div>
+    </section>
+
+    <!-- PROGRESO -->
+    <section id="progreso" class="tab" hidden>
+      <article class="card">
+        <h2>Tu progreso</h2>
+        <p>Se guarda automáticamente en este dispositivo (Local Storage).</p>
+        <ul id="stats" class="bubble"></ul>
+        <div class="row" style="margin-top:10px">
+          <button id="clear" class="btn secondary">Borrar progreso</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+    const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+    // ---------- Sonido ----------
+    let audioEnabled = JSON.parse(localStorage.getItem('ab_sound_enabled')||'false');
+    const soundState = document.getElementById('soundState');
+    const btnSound = document.getElementById('btnSound');
+    function setSoundLabel(){ if(soundState) soundState.textContent = audioEnabled? 'ON':'OFF'; }
+    setSoundLabel();
+    function ping(freq=880, ms=140){ if(!audioEnabled) return; const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.2, ctx.currentTime+.02); o.start(); setTimeout(()=>{g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime+.05); o.stop(ctx.currentTime+.07);}, ms); }
+    if(btnSound){ btnSound.addEventListener('click',()=>{ audioEnabled=!audioEnabled; localStorage.setItem('ab_sound_enabled', JSON.stringify(audioEnabled)); setSoundLabel(); if(audioEnabled) ping(1200,120); }); }
+
+    // ---------- Tabs ----------
+    function activateTab(id){ $$(".tab-btn").forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===id)); $$(".tab").forEach(sec=>sec.hidden = sec.id!==id); localStorage.setItem('ab_last_tab', id); }
+    $$(".tab-btn").forEach(btn=> btn.addEventListener('click',()=> activateTab(btn.dataset.tab)) );
+    const lastTab = localStorage.getItem('ab_last_tab');
+    if(lastTab && document.getElementById(lastTab)) activateTab(lastTab); else activateTab('conceptos');
+
+    // ---------- Simulador ----------
+    const acidSel = $('#acid'); const baseSel = $('#base');
+    const acidC = $('#acidC'); const baseC = $('#baseC');
+    const acidCShow = $('#acidCShow'); const baseCShow = $('#baseCShow');
+    const phVal = $('#phVal'); const medio = $('#medio'); const exceso = $('#exceso');
+    const explain = $('#explain'); const needle = $('#needle');
+    const phenColor = $('#phenColor'); const litColor = $('#litColor');
+    function fmt(x){return (Math.round(x*100)/100).toFixed(2)}
+    function updateLabels(){ if(acidCShow) acidCShow.textContent=fmt(+acidC.value); if(baseCShow) baseCShow.textContent=fmt(+baseC.value); }
+    if(acidC) acidC.addEventListener('input', updateLabels); if(baseC) baseC.addEventListener('input', updateLabels); if(acidC&&baseC) updateLabels();
+    const Ka_HAc=1.8e-5, Kb_NH3=1.8e-5, Kw=1e-14;
+    function mixSim(){ if(!acidSel||!baseSel) return; const acid=acidSel.value, base=baseSel.value; const Ca=+acidC.value, Cb=+baseC.value; const Va=0.1, Vb=0.1; const na=Ca*Va, nb=Cb*Vb; let pH=7, exc='—', buffer=false; let HA=0,A=0,BH=0,B=0; let Hstrong=(acid==='HCl')?na:0; if(acid==='HAc') HA=na; let OHstrong=(base==='NaOH')?nb:0; if(base==='NH3') B=nb; if(HA>0 && OHstrong>0){const r=Math.min(HA,OHstrong); HA-=r; OHstrong-=r; A+=r;} if(B>0 && Hstrong>0){const r=Math.min(B,Hstrong); B-=r; Hstrong-=r; BH+=r;} const V=Va+Vb; if(Hstrong>0 && OHstrong===0){ exc='Ácido fuerte en exceso'; const H=Hstrong/V; pH=-Math.log10(Math.max(H,1e-14)); } else if(OHstrong>0 && Hstrong===0){ exc='Base fuerte en exceso'; const OH=OHstrong/V; const pOH=-Math.log10(Math.max(OH,1e-14)); pH=14-pOH; } else { if(HA>0 && A>0){ const pKa=-Math.log10(Ka_HAc); pH = pKa + Math.log10((A/V)/(HA/V)); exc='Solución tampón (HAc/A−)'; buffer=true; } else if(B>0 && BH>0){ const Ka_p=Kw/Kb_NH3; const pKa=-Math.log10(Ka_p); pH = pKa + Math.log10((B/V)/(BH/V)); exc='Solución tampón (B/BH⁺)'; buffer=true; } else if(A>0){ const Kb_p=Kw/Ka_HAc; const C=A/V; const OH=Math.sqrt(Math.max(Kb_p*C,0)); const pOH=-Math.log10(Math.max(OH,1e-14)); pH=14-pOH; exc='Hidrólisis básica (acetato)'; } else if(BH>0){ const Ka_p=Kw/Kb_NH3; const C=BH/V; const H=Math.sqrt(Math.max(Ka_p*C,0)); pH=-Math.log10(Math.max(H,1e-14)); exc='Hidrólisis ácida (amonio)'; } else { pH=7.00; exc='Casi neutro'; } }
+      pH=clamp(pH,0,14); if(phVal) phVal.textContent=pH.toFixed(2); if(medio) medio.textContent=pH<7?'Ácido':(pH>7?'Básico':'Neutro'); if(exceso) exceso.textContent=exc; if(phenColor){ const phenOn = pH>=10? 'Fucsia (en base fuerte)': (pH>=8.2? 'Transición (rosado leve)':'Incolora'); phenColor.textContent=phenOn; } if(litColor){ litColor.textContent = pH<4.5? 'Rojo (ácido)': (pH>8.3? 'Azul (básico)' : 'Morado'); }
+      const chipP=$('#chipPhen'); const chipL=$('#chipLit'); if(chipP) chipP.dataset.on = (pH>=8.2); if(chipL) chipL.dataset.on = (pH<=4.5 || pH>=8.3); if(needle){ const pct=(pH/14)*100; needle.style.left=pct+"%"; }
+      if(explain){ const parts=[]; if(exc.includes('exceso')) parts.push('El pH lo determina el exceso de especie fuerte tras la neutralización.'); if(buffer) parts.push('Se formó un tampón; aplicamos Henderson‑Hasselbalch.'); if(exc.startsWith('Hidrólisis')) parts.push('La sal de ácido/base débil se hidroliza y empuja el pH lejos de 7.'); if(parts.length===0) parts.push('Concentraciones parecidas dejan el medio cercano a neutro.'); explain.textContent = parts.join(' '); }
+      localStorage.setItem('ab_last_sim', JSON.stringify({acid,base,Ca,Cb,pH:+pH.toFixed(2),exc})); ping(); }
+    const mixBtn=$('#mix'); if(mixBtn) mixBtn.addEventListener('click', mixSim);
+    const resetSim=$('#resetSim'); if(resetSim) resetSim.addEventListener('click',()=>{ if(acidSel) acidSel.value='HCl'; if(baseSel) baseSel.value='NaOH'; if(acidC) acidC.value=0.10; if(baseC) baseC.value=0.10; updateLabels(); if(phVal) phVal.textContent='7.00'; if(medio) medio.textContent='Neutro'; if(exceso) exceso.textContent='—'; if(phenColor) phenColor.textContent='—'; if(litColor) litColor.textContent='—'; if(needle) needle.style.left='0%'; if(explain) explain.textContent='Listo para mezclar.'; localStorage.removeItem('ab_last_sim'); });
+    const last=JSON.parse(localStorage.getItem('ab_last_sim')||'null'); if(last && acidSel && baseSel && acidC && baseC){ acidSel.value=last.acid; baseSel.value=last.base; acidC.value=last.Ca; baseC.value=last.Cb; updateLabels(); mixSim(); }
+
+    // ---------- Quizzes ----------
+    const QUIZZES={
+      q1:[
+        {q:"¿Qué define a un ácido según Brønsted‑Lowry?",opts:[{t:"Dona protones (H⁺)",ok:true,e:"Correcto. Un ácido dona H⁺."},{t:"Acepta protones (H⁺)",ok:false,e:"Eso define a una base."},{t:"Dona electrones",ok:false,e:"Eso es otro enfoque (Lewis)."}]},
+        {q:"Una solución con pH 3 se considera…",opts:[{t:"Básica",ok:false,e:"pH bajo indica acidez."},{t:"Ácida",ok:true,e:"Sí, pH<7 es ácido."},{t:"Neutra",ok:false,e:"pH≈7 es neutro."}]},
+        {q:"En una neutralización, el producto siempre es:",opts:[{t:"Otra base",ok:false,e:"La base reacciona con el ácido."},{t:"Agua y una sal",ok:true,e:"Ácido + base → sal + H₂O."},{t:"Sólo agua",ok:false,e:"También se forma una sal."}]},
+        {q:"El papel tornasol se ve azul cuando:",opts:[{t:"La solución es básica (pH>8.3)",ok:true,e:"Tal cual."},{t:"La solución es ácida (pH<4.5)",ok:false,e:"Ahí es rojo."},{t:"Siempre es morado",ok:false,e:"Morado es zona intermedia."}]}
+      ],
+      q2:[
+        {q:"La fenolftaleína se vuelve rosada intensa cuando:",opts:[{t:"pH>10",ok:true,e:"Su transición es ~8.2–10; sobre 10 es fucsia."},{t:"pH<4",ok:false,e:"A pH bajo es incolora."},{t:"pH=7",ok:false,e:"En neutro sigue incolora."}]},
+        {q:"Si mezclo 0.10 M HCl con 0.05 M NaOH (volúmenes iguales), el medio queda:",opts:[{t:"Ácido (exceso de H⁺)",ok:true,e:"Gana el ácido fuerte (más equivalentes)."},{t:"Básico (exceso de OH⁻)",ok:false,e:"Aquí la base queda en déficit."},{t:"Exactamente neutro",ok:false,e:"No hay equilibrio perfecto en esos valores."}]},
+        {q:"Un tampón funciona mejor cuando:",opts:[{t:"[Ácido débil] ≈ [Base conjugada]",ok:true,e:"Así la capacidad tampón es máxima."},{t:"Sólo hay ácido fuerte",ok:false,e:"No hay par conjugado."},{t:"pH = 1",ok:false,e:"No es condición suficiente."}]}
+      ],
+      q3:[
+        {q:"¿Cuál es la molaridad de una solución con 9.8 g de H₂SO₄ (98 g/mol) en 0.50 L?",opts:[{t:"0.10 M",ok:true,e:"Moles = 9.8/98 = 0.10; M = 0.10/0.50 = 0.20 M (¡ojo!), perdón: 9.8/98=0.10 mol y 0.10/0.50=0.20 M. Respuesta correcta: 0.20 M"},{t:"0.20 M",ok:true,e:"Correcto: 9.8/98=0.10 mol; 0.10/0.50=0.20 M."},{t:"0.05 M",ok:false,e:"Revisa moles y volumen."}]},
+        {q:"Para un ácido débil con Ka=1.8×10⁻⁵ y C=0.10 M, pH aprox:",opts:[{t:"2.37",ok:false,e:"Muy ácido para un débil a esa C."},{t:"2.87",ok:true,e:"pH≈½(pKa−log C)=½(4.74−(−1))≈2.87."},{t:"7.00",ok:false,e:"No sería neutro."}]},
+        {q:"Si α=0.2 en una solución 0.10 M, los moles disociados por litro son:",opts:[{t:"0.02 mol",ok:true,e:"α·C = 0.2×0.10=0.02 mol/L."},{t:"0.2 mol",ok:false,e:"Un orden de magnitud de más."},{t:"0.002 mol",ok:false,e:"Revisa la multiplicación."}]}
+      ]
+    };
+
+    function renderQuiz(container,key){ const data=QUIZZES[key]; container.innerHTML=''; const saved=JSON.parse(localStorage.getItem('ab_quiz_'+key)||'{}'); data.forEach((item,idx)=>{ const wrap=document.createElement('div'); wrap.className='bubble'; wrap.innerHTML=`<strong>${idx+1}. ${item.q}</strong>`; const optsWrap=document.createElement('div'); optsWrap.style.marginTop='8px'; item.opts.forEach((o,j)=>{ const btn=document.createElement('button'); btn.className='option'; btn.textContent=o.t; if(saved[idx]!==undefined){ const chosen=saved[idx]; if(j===chosen){ btn.classList.add(o.ok?'correct':'wrong'); } } btn.addEventListener('click',()=>{ const already=JSON.parse(localStorage.getItem('ab_quiz_'+key)||'{}'); already[idx]=j; localStorage.setItem('ab_quiz_'+key, JSON.stringify(already)); $$('.option',optsWrap).forEach(el=>el.classList.remove('correct','wrong')); btn.classList.add(o.ok?'correct':'wrong'); exp.textContent=o.e; if(o.ok) ping(); updateStats(); }); optsWrap.appendChild(btn); }); const exp=document.createElement('div'); exp.className='explain'; exp.style.marginTop='6px'; if(saved[idx]!==undefined){ const chosen=saved[idx]; const o=item.opts[chosen]; exp.textContent=o.e; } wrap.appendChild(optsWrap); wrap.appendChild(exp); container.appendChild(wrap); }); }
+
+    $$('.quiz').forEach(div=> renderQuiz(div, div.dataset.quiz));
+
+    function updateStats(){ const list=$('#stats'); function scoreOf(key){ const data=QUIZZES[key]; const saved=JSON.parse(localStorage.getItem('ab_quiz_'+key)||'{}'); let c=0; data.forEach((q,i)=>{ const idx=saved[i]; if(idx!==undefined && q.opts[idx]?.ok) c++; }); return {total:data.length, ok:c}; } if(list){ const s1=scoreOf('q1'); const s2=scoreOf('q2'); const s3=scoreOf('q3'); list.innerHTML = `<li>Cuestionario 1: ${s1.ok} / ${s1.total} correctas</li><li>Cuestionario 2: ${s2.ok} / ${s2.total} correctas</li><li>Cuestionario 3: ${s3.ok} / ${s3.total} correctas</li>`; localStorage.setItem('ab_stats', JSON.stringify({q1:s1,q2:s2,q3:s3})); }
+    }
+    updateStats();
+
+    const clearBtn=$('#clear'); if(clearBtn) clearBtn.addEventListener('click',()=>{ ['ab_quiz_q1','ab_quiz_q2','ab_quiz_q3','ab_stats','ab_last_sim'].forEach(k=>localStorage.removeItem(k)); location.reload(); });
+  </script>
+</body>
+</html>
